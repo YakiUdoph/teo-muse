@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Youtube,
   Code2,
@@ -9,25 +9,37 @@ import {
   Sparkles,
   Bot,
   Flame,
-  Database
+  Database,
+  Landmark,
+  Coins
 } from 'lucide-react';
+import { isNimiqAvailable } from '@/lib/nimiqPay';
 
-export type TabType = 'youtube' | 'tech' | 'german' | 'hackathon' | 'xformatter';
+export type TabType = 'vellum' | 'youtube' | 'tech' | 'german' | 'hackathon' | 'xformatter';
 
 interface NavbarProps {
   activeTab: TabType;
   setActiveTab: (tab: TabType) => void;
   streakCount: number;
   isDatabaseConnected: boolean;
+  onOpenNimiqPay?: () => void;
 }
 
 export default function Navbar({
   activeTab,
   setActiveTab,
   streakCount,
-  isDatabaseConnected
+  isDatabaseConnected,
+  onOpenNimiqPay
 }: NavbarProps) {
+  const [hasNimiqProvider, setHasNimiqProvider] = useState<boolean>(false);
+
+  useEffect(() => {
+    setHasNimiqProvider(isNimiqAvailable());
+  }, []);
+
   const tabs: { id: TabType; label: string; icon: React.ElementType; accent: string }[] = [
+    { id: 'vellum', label: 'Vellum History', icon: Landmark, accent: 'group-hover:text-amber-400' },
     { id: 'youtube', label: 'YouTube Studio', icon: Youtube, accent: 'group-hover:text-red-400' },
     { id: 'tech', label: 'Tech Placards', icon: Code2, accent: 'group-hover:text-cyan-400' },
     { id: 'german', label: 'German B1/B2', icon: Languages, accent: 'group-hover:text-amber-400' },
@@ -41,20 +53,20 @@ export default function Navbar({
         <div className="flex items-center justify-between h-16">
           {/* Brand Logo */}
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <Bot className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 via-purple-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
+              <Landmark className="w-5 h-5 text-white" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">
-                  COMMAND AGENT
+                <span className="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-zinc-200 to-amber-300 bg-clip-text text-transparent">
+                  VELLUM
                 </span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                  v2.0
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  Nimiq Pay
                 </span>
               </div>
               <p className="text-xs text-zinc-400 hidden sm:block">
-                Unified Personal Assistant & Creator Studio
+                Historical Timeline & Digital Token Micro-Transactions
               </p>
             </div>
           </div>
@@ -76,7 +88,7 @@ export default function Navbar({
                 >
                   <Icon
                     className={`w-4 h-4 transition-colors ${
-                      isActive ? 'text-indigo-400' : 'text-zinc-400'
+                      isActive ? 'text-amber-400' : 'text-zinc-400'
                     } ${tab.accent}`}
                   />
                   <span>{tab.label}</span>
@@ -86,9 +98,27 @@ export default function Navbar({
           </nav>
 
           {/* Right Status Indicators */}
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2.5">
+            {/* Nimiq Pay Badge & Trigger Button */}
+            <button
+              onClick={onOpenNimiqPay}
+              className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${
+                hasNimiqProvider
+                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20'
+                  : 'bg-zinc-800/80 border-zinc-700 text-amber-300 hover:bg-zinc-700'
+              }`}
+              title={
+                hasNimiqProvider
+                  ? 'Nimiq Pay SDK Injected & Active'
+                  : 'Click to open Nimiq Pay modal (Standard Browser Mode)'
+              }
+            >
+              <Coins className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+              <span className="hidden sm:inline">Nimiq Pay</span>
+            </button>
+
             {/* Streak Counter */}
-            <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
+            <div className="hidden lg:flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
               <Flame className="w-4 h-4 text-amber-400 animate-pulse" />
               <span>{streakCount} Day Streak</span>
             </div>
@@ -100,14 +130,9 @@ export default function Navbar({
                   ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
                   : 'bg-zinc-800/80 border-zinc-700 text-zinc-400'
               }`}
-              title={
-                isDatabaseConnected
-                  ? 'Connected to Supabase PostgreSQL Database'
-                  : 'Operating with Local Fallback Engine (Set env keys to connect Supabase)'
-              }
             >
               <Database className="w-3.5 h-3.5" />
-              <span>{isDatabaseConnected ? 'Supabase Live' : 'Local DB Active'}</span>
+              <span>{isDatabaseConnected ? 'Supabase' : 'Local'}</span>
             </div>
           </div>
         </div>
@@ -123,7 +148,7 @@ export default function Navbar({
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap ${
                   isActive
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-amber-500 text-black font-bold'
                     : 'bg-[#18181B] text-zinc-400 border border-[#27272A]'
                 }`}
               >
